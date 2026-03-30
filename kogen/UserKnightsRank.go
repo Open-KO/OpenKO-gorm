@@ -27,6 +27,7 @@ type UserKnightsRank struct {
 	KarusKnightsName *mssql.VarChar `gorm:"column:strKarusKnightsName;type:varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS" json:"strKarusKnightsName,omitempty"`
 	KarusLoyalty     *int           `gorm:"column:nKarusLoyalty;type:int" json:"nKarusLoyalty,omitempty"`
 	Money            int            `gorm:"column:nMoney;type:int;not null" json:"nMoney"`
+	IsClaimed        uint8          `gorm:"column:isClaimed;type:tinyint;not null;default:0" json:"isClaimed"`
 }
 
 // GetDatabaseName Returns the table's database name
@@ -41,7 +42,7 @@ func (this UserKnightsRank) TableName() string {
 
 // GetInsertString Returns the insert statement for the table populated with record from the object
 func (this UserKnightsRank) GetInsertString() string {
-	return fmt.Sprintf("INSERT INTO [USER_KNIGHTS_RANK] ([shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney]) VALUES\n(%s, %s, %s, %s, %s, %s, %s, %s, %s)", GetOptionalDecVal(&this.Index),
+	return fmt.Sprintf("INSERT INTO [USER_KNIGHTS_RANK] ([shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney], [isClaimed]) VALUES\n(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", GetOptionalDecVal(&this.Index),
 		GetOptionalVarCharVal(&this.Name, false),
 		GetOptionalVarCharVal(this.ElmoUserId, false),
 		GetOptionalVarCharVal(this.ElmoKnightsName, false),
@@ -49,17 +50,18 @@ func (this UserKnightsRank) GetInsertString() string {
 		GetOptionalVarCharVal(this.KarusUserId, false),
 		GetOptionalVarCharVal(this.KarusKnightsName, false),
 		GetOptionalDecVal(this.KarusLoyalty),
-		GetOptionalDecVal(&this.Money))
+		GetOptionalDecVal(&this.Money),
+		GetOptionalDecVal(&this.IsClaimed))
 }
 
 // GetInsertHeader Returns the header for the table insert dump (insert into table (cols) values
 func (this UserKnightsRank) GetInsertHeader() string {
-	return "INSERT INTO [USER_KNIGHTS_RANK] ([shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney]) VALUES\n"
+	return "INSERT INTO [USER_KNIGHTS_RANK] ([shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney], [isClaimed]) VALUES\n"
 }
 
 // GetInsertData Returns the record data for the table insert dump
 func (this UserKnightsRank) GetInsertData() string {
-	return fmt.Sprintf("(%s, %s, %s, %s, %s, %s, %s, %s, %s)", GetOptionalDecVal(&this.Index),
+	return fmt.Sprintf("(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)", GetOptionalDecVal(&this.Index),
 		GetOptionalVarCharVal(&this.Name, false),
 		GetOptionalVarCharVal(this.ElmoUserId, false),
 		GetOptionalVarCharVal(this.ElmoKnightsName, false),
@@ -67,12 +69,13 @@ func (this UserKnightsRank) GetInsertData() string {
 		GetOptionalVarCharVal(this.KarusUserId, false),
 		GetOptionalVarCharVal(this.KarusKnightsName, false),
 		GetOptionalDecVal(this.KarusLoyalty),
-		GetOptionalDecVal(&this.Money))
+		GetOptionalDecVal(&this.Money),
+		GetOptionalDecVal(&this.IsClaimed))
 }
 
 // GetCreateTableString Returns the create table statement for this object
 func (this UserKnightsRank) GetCreateTableString() string {
-	query := "CREATE TABLE [USER_KNIGHTS_RANK] (\n\t[shIndex] smallint NOT NULL,\n\t[strName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,\n\t[strElmoUserID] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[strElmoKnightsName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[nElmoLoyalty] int,\n\t[strKarusUserID] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[strKarusKnightsName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[nKarusLoyalty] int,\n\t[nMoney] int NOT NULL\n\tCONSTRAINT [PK_USER_KNIGHTS_RANK] PRIMARY KEY CLUSTERED ([shIndex])\n)\nGO\n"
+	query := "CREATE TABLE [USER_KNIGHTS_RANK] (\n\t[shIndex] smallint NOT NULL,\n\t[strName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL,\n\t[strElmoUserID] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[strElmoKnightsName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[nElmoLoyalty] int,\n\t[strKarusUserID] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[strKarusKnightsName] varchar(21) COLLATE SQL_Latin1_General_CP1_CI_AS,\n\t[nKarusLoyalty] int,\n\t[nMoney] int NOT NULL,\n\t[isClaimed] tinyint NOT NULL\n\tCONSTRAINT [PK_USER_KNIGHTS_RANK] PRIMARY KEY CLUSTERED ([shIndex])\n)\nGO\nALTER TABLE [USER_KNIGHTS_RANK] ADD CONSTRAINT [DF_USER_KNIGHTS_RANK_isClaimed] DEFAULT 0 FOR [isClaimed]\nGO\n"
 	return fmt.Sprintf("USE [%[1]s]\nGO\n\n%[2]s", this.GetDatabaseName(), query)
 }
 
@@ -84,7 +87,7 @@ func (this UserKnightsRank) SelectClause() (selectClause clause.Select) {
 // GetAllTableData Returns a list of all table data
 func (this UserKnightsRank) GetAllTableData(db *gorm.DB) (results []Model, err error) {
 	res := []UserKnightsRank{}
-	rawSql := "SELECT [shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney] FROM [USER_KNIGHTS_RANK]"
+	rawSql := "SELECT [shIndex], [strName], [strElmoUserID], [strElmoKnightsName], [nElmoLoyalty], [strKarusUserID], [strKarusKnightsName], [nKarusLoyalty], [nMoney], [isClaimed] FROM [USER_KNIGHTS_RANK]"
 	err = db.Raw(rawSql).Find(&res).Error
 	if err != nil {
 		return nil, err
@@ -123,6 +126,9 @@ var _UserKnightsRankSelectClause = clause.Select{
 		},
 		clause.Column{
 			Name: "[nMoney]",
+		},
+		clause.Column{
+			Name: "[isClaimed]",
 		},
 	},
 }
